@@ -3,7 +3,6 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import FloatingWhatsApp from "../components/FloatingWhatsApp.astro";
 import { Font } from "astro:assets";
-import { ClientRouter } from "astro:transitions";
 import { absoluteUrl, legacyCanonicalPaths, normalizePath, pageMetadata, translatedPath } from "../utils/seo.mjs";
 
 interface Props {
@@ -21,7 +20,6 @@ const {
 
 const langAttr = lang === "en" ? "en" : "es";
 const currentPath = normalizePath(Astro.url.pathname);
-const admissionsRoute = /^\/(es|en)\/admisiones\//.test(currentPath);
 const legacyPath = Object.hasOwn(legacyCanonicalPaths, currentPath);
 const canonicalPath = legacyCanonicalPaths[currentPath] ?? currentPath;
 const canonicalUrl = absoluteUrl(canonicalPath);
@@ -30,6 +28,7 @@ const pageDescription = pageMetadata[currentPath]?.description ?? Astro.props.de
 	? "Developing global citizens through academic excellence and internationally certified language education."
 	: "Formamos ciudadanos globales con excelencia académica y certificación internacional en idiomas.");
 const alternatePath = alternateLanguageHref ?? translatedPath[currentPath];
+const languageSwitchHref = alternateLanguageHref ?? translatedPath[canonicalPath];
 const alternateUrl = !legacyPath && alternatePath ? absoluteUrl(alternatePath) : undefined;
 const esUrl = alternateUrl ? (langAttr === "es" ? canonicalUrl : alternateUrl) : undefined;
 const enUrl = alternateUrl ? (langAttr === "en" ? canonicalUrl : alternateUrl) : undefined;
@@ -51,7 +50,7 @@ const schoolSchema = (currentPath === "/es/" || currentPath === "/en/") ? {
 } : undefined;
 ---
 
-<html lang={langAttr} transition:animate={admissionsRoute ? 'none' : undefined}>
+<html lang={langAttr}>
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=bbs-1" />
@@ -74,9 +73,7 @@ const schoolSchema = (currentPath === "/es/" || currentPath === "/en/") ? {
 		<meta name="theme-color" content="#ff9900" />
 		<Font cssVariable="--astro-font-heading" preload={[{ weight: 900, subset: "latin" }]} />
 		<Font cssVariable="--astro-font-body" />
-		<Font cssVariable="--astro-font-accent" />
 		<title>{pageTitle}</title>
-		{admissionsRoute && <ClientRouter fallback="swap" />}
 		<style>
 			html {
 				scroll-behavior: smooth;
@@ -87,7 +84,7 @@ const schoolSchema = (currentPath === "/es/" || currentPath === "/en/") ? {
 		<Header lang={lang} />
 		<slot />
 		<FloatingWhatsApp lang={lang} />
-		<script define:vars={{ lang, alternateLanguageHref }}>
+		<script define:vars={{ lang, languageSwitchHref }}>
 			document.addEventListener('DOMContentLoaded', () => {
 				const langSwitcher = document.getElementById('lang-toggle');
 				if (!langSwitcher) return;
@@ -115,11 +112,11 @@ const schoolSchema = (currentPath === "/es/" || currentPath === "/en/") ? {
 							newPath = newPath.replace(/^\/en\//, '/es/');
 							if (newPath === '/en') newPath = '/es';
 						}
-						window.location.href = alternateLanguageHref || newPath;
+						window.location.href = languageSwitchHref || newPath;
 					});
 				});
 			});
 		</script>
-		<script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"199f252fc0be4505b9dffec3493a56bc"}'></script>
+		{import.meta.env.PROD && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"199f252fc0be4505b9dffec3493a56bc"}'></script>}
 	</body>
 </html>

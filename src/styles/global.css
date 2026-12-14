@@ -1,27 +1,9 @@
-@view-transition {
-	navigation: auto;
-}
-
-::view-transition-old(root) {
-	animation: 180ms ease-in both bbs-page-out;
-}
-
-::view-transition-new(root) {
-	animation: 260ms ease-out both bbs-page-in;
-}
-
-@keyframes bbs-page-out {
-	to { opacity: 0; }
-}
-
-@keyframes bbs-page-in {
-	from { opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-	::view-transition-old(root),
-	::view-transition-new(root) {
-		animation: none;
+	*, *::before, *::after {
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .01ms !important;
+		scroll-behavior: auto !important;
 	}
 }
 
@@ -39,7 +21,7 @@
 
 	--font-heading: var(--astro-font-heading);
 	--font-body: var(--astro-font-body);
-	--font-accent: var(--astro-font-accent);
+	--font-accent: var(--font-body);
 }
 
 * {

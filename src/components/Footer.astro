@@ -41,9 +41,9 @@ const privacyHref = lang === "es" ? "/es/privacidad" : "/en/privacidad";
         <h2>{t.footer.followUs}</h2>
         <p>{t.footer.connectSocial}</p>
         <div class="site-footer__social-links">
-          <a href="https://www.facebook.com/1488366258147963" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
-          <a href="https://www.instagram.com/boston.bschool/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="/icons/instagram-white.svg" alt="" width="19" height="19" aria-hidden="true" /></a>
-          <a href="https://www.linkedin.com/company/boston-bilingual-school" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+          <a href="https://www.facebook.com/1488366258147963" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.2 8.2V6.7c0-.7.4-.9 1-.9h1.6V2.7h-2.5c-3.1 0-4.3 1.8-4.3 4.2v1.3H8v3.2h2v9.9h4.2v-9.9h2.5l.4-3.2h-2.9Z"/></svg><span class="site-footer__sr-only">Facebook</span></a>
+          <a href="https://www.instagram.com/boston.bschool/" target="_blank" rel="noopener noreferrer"><img src="/icons/instagram-white.svg" alt="" width="19" height="19" aria-hidden="true" /><span class="site-footer__sr-only">Instagram</span></a>
+          <a href="https://www.linkedin.com/company/boston-bilingual-school" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.1 3a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.2 9h3.8v12H3.2V9Zm6 0h3.7v1.6h.1c.5-1 1.8-1.9 3.6-1.9 3.9 0 4.2 2.5 4.2 5.7V21H17v-5.8c0-1.4 0-3.2-2-3.2s-2.2 1.5-2.2 3.1V21H9.2V9Z"/></svg><span class="site-footer__sr-only">LinkedIn</span></a>
         </div>
       </div>
     </div>
@@ -73,8 +73,10 @@ const privacyHref = lang === "es" ? "/es/privacidad" : "/en/privacidad";
   .site-footer a:hover{color:#ffac31}
   .site-footer__social p{font-size:.88rem;margin:-1px 0 5px}
   .site-footer__social-links{display:flex;flex-wrap:wrap;gap:8px}
-  .site-footer__social-links a{display:grid;place-items:center;width:34px;height:34px;border:1px solid #e29946;border-radius:50%;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:1rem;font-weight:700;line-height:1}
+  .site-footer__social-links a{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid #e29946;border-radius:50%;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:1rem;font-weight:700;line-height:1}
   .site-footer__social-links img{display:block;width:19px;height:19px}
+  .site-footer__social-links svg{display:block;width:19px;height:19px}
+  .site-footer__sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .site-footer__social-links a:nth-child(3){font-size:.78rem}
   .site-footer__social-links a:nth-child(4){font-size:.7rem}
   .site-footer__social-links a:hover{background:var(--color-accent);border-color:var(--color-accent);color:#fff;transform:translateY(-2px)}

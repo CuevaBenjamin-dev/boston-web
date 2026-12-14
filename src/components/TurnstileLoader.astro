@@ -1,0 +1,51 @@
+<script>
+  const widget = document.querySelector<HTMLElement>('.cf-turnstile');
+  const form = widget?.closest('form');
+
+  if (widget && form) {
+    let started = false;
+    const load = () => {
+      if (started || 'turnstile' in window) return;
+      started = true;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      script.async = true;
+      script.onload = () => {
+        const message = form.querySelector<HTMLElement>('.form-message');
+        if (message?.dataset.turnstileLoadError === 'true') {
+          message.textContent = '';
+          message.style.display = 'none';
+          delete message.dataset.turnstileLoadError;
+        }
+      };
+      script.onerror = () => {
+        started = false;
+        script.remove();
+        const message = form.querySelector<HTMLElement>('.form-message');
+        if (message) {
+          message.className = 'form-message form-message--error';
+          message.dataset.turnstileLoadError = 'true';
+          message.textContent = document.documentElement.lang === 'en'
+            ? 'Security verification could not load. Check your connection and try again.'
+            : 'No se pudo cargar la verificación de seguridad. Revisa tu conexión e inténtalo de nuevo.';
+          message.style.display = 'block';
+        }
+      };
+      document.head.append(script);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      }, { rootMargin: '500px 0px' });
+      observer.observe(form);
+    } else {
+      load();
+    }
+    form.addEventListener('focusin', load);
+    form.addEventListener('pointerdown', load);
+  }
+</script>

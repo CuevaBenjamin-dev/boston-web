@@ -1,5 +1,7 @@
 ## Development
 
+Before changing the project, read `MEMORIA_PROYECTO.md`, check its claims against the current code, and respect its restrictions. After each relevant intervention, update the memory and synchronized documentation with the decision, rationale, files changed, tests, results, and actual deployment state. Never describe local work as deployed.
+
 When starting the dev server, use background mode:
 
 ```

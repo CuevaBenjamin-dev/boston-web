@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import contactImage from '../assets/images/home/pilares/alumna_con_laptop.jpg';
+import TurnstileLoader from './TurnstileLoader.astro';
 
 interface Props {
   lang?: 'es' | 'en';
@@ -137,7 +138,7 @@ const t = labels[lang];
   </div>
 </div>
 
-{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+{turnstileSiteKey && <TurnstileLoader />}
 <script define:vars={{ lang, apiBaseUrl, turnstileSiteKey }}>
   function initForm() {
     const form = document.getElementById('contactForm');
@@ -475,7 +476,7 @@ const t = labels[lang];
     border-radius: 6px;
     background: #ff9900;
     background-image: none;
-    color: #fff;
+    color: #003d82;
     font-family: var(--font-accent);
     font-weight: 700;
     transition: background-color .2s ease, box-shadow .2s ease;

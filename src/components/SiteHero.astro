@@ -10,6 +10,7 @@ import admisionesBackground from "../assets/images/heroes/admisiones-background.
 import admisionesForeground from "../assets/images/heroes/admisiones-foreground.webp";
 import contactoBackground from "../assets/images/heroes/contacto-background-updated.webp";
 import contactoForeground from "../assets/images/heroes/contacto-foreground-updated.webp";
+import { getImage } from 'astro:assets';
 
 type Page = "inicio" | "nosotros" | "primaria" | "secundaria" | "admisiones" | "contacto";
 interface Props {
@@ -38,33 +39,40 @@ const copy = {
   },
 } as const;
 const content = copy[lang][page];
-const backgroundSrc = {
-  inicio: inicioBackground.src,
-  nosotros: nosotrosBackground.src,
-  primaria: primariaBackground.src,
-  secundaria: secundariaBackground.src,
-  admisiones: admisionesBackground.src,
-  contacto: contactoBackground.src,
+const backgroundImage = {
+  inicio: inicioBackground,
+  nosotros: nosotrosBackground,
+  primaria: primariaBackground,
+  secundaria: secundariaBackground,
+  admisiones: admisionesBackground,
+  contacto: contactoBackground,
 }[page];
-const foregroundSrc = {
-  inicio: inicioForeground.src,
-  nosotros: "",
-  primaria: primariaForeground.src,
-  secundaria: secundariaForeground.src,
-  admisiones: admisionesForeground.src,
-  contacto: contactoForeground.src,
+const foregroundImage = {
+  inicio: inicioForeground,
+  nosotros: null,
+  primaria: primariaForeground,
+  secundaria: secundariaForeground,
+  admisiones: admisionesForeground,
+  contacto: contactoForeground,
 }[page];
+async function responsiveSources(image: typeof backgroundImage) {
+  const widths = [960, 1440].filter(width => width < image.width);
+  const variants = await Promise.all(widths.map(width => getImage({ src: image, width, format: 'webp', quality: 75 })));
+  return [...variants.map((variant, index) => `${variant.src} ${widths[index]}w`), `${image.src} ${image.width}w`].join(', ');
+}
+const backgroundSources = await responsiveSources(backgroundImage);
+const foregroundSources = foregroundImage ? await responsiveSources(foregroundImage) : '';
 const emptyImage = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 ---
 
-<section class="site-hero" data-page={page} data-lang={lang} aria-labelledby={`${page}-hero-title`} transition:persist={page === "admisiones" ? "admissions-hero" : undefined}>
+<section class="site-hero" data-page={page} data-lang={lang} aria-labelledby={`${page}-hero-title`}>
   <div class="site-hero__photo">
-    <picture><source media="(min-width: 641px)" srcset={backgroundSrc} /><img src={emptyImage} alt="" loading="eager" fetchpriority="high" /></picture>
+    <picture><source media="(min-width: 641px)" srcset={backgroundSources} sizes="100vw" /><img src={emptyImage} alt="" loading="eager" fetchpriority="high" /></picture>
   </div>
   <div class="site-hero__shade" aria-hidden="true"></div>
   <div class="site-hero__orb" aria-hidden="true"></div>
   {page !== "nosotros" && <div class="site-hero__foreground" aria-hidden="true">
-    <picture><source media="(min-width: 641px)" srcset={foregroundSrc} /><img src={emptyImage} alt="" loading="eager" /></picture>
+    <picture><source media="(min-width: 641px)" srcset={foregroundSources} sizes="100vw" /><img src={emptyImage} alt="" loading="eager" /></picture>
   </div>}
   <div class="container site-hero__inner">
     <div class="site-hero__copy">

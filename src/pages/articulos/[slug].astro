@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Footer from '../../components/Footer.astro';
+import ArticleImage from '../../components/ArticleImage.astro';
+import '../../styles/articles.css';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -47,9 +49,9 @@ const breadcrumbText = lang === 'es' ? 'Volver a Noticias' : 'Back to News';
 ---
 
 <Layout title={article.data.title} description={article.data.description} lang={lang} alternateLanguageHref={alternateLanguageHref}>
-  <main>
+  <main class="news-detail">
     {/* Breadcrumb */}
-    <div class="px-4 sm:px-6 lg:px-8 py-4 bg-gray-100">
+    <div class="news-detail__breadcrumb px-4 sm:px-6 lg:px-8 py-4 bg-gray-100">
       <div class="max-w-4xl mx-auto">
         <a href={`/${lang}/articulos`} class="text-blue-600 hover:text-blue-800 font-semibold flex items-center">
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,12 +63,13 @@ const breadcrumbText = lang === 'es' ? 'Volver a Noticias' : 'Back to News';
     </div>
 
     {/* Article Header */}
-    <section class="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-white">
+    <section class="news-detail__header py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-white">
       <div class="max-w-4xl mx-auto">
         {/* Category Badge */}
         <div class="mb-4">
           <span
-            class={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${categoryColors[article.data.category]}`}
+            class={`news-badge inline-block px-4 py-2 rounded-full text-sm font-semibold ${categoryColors[article.data.category]}`}
+            data-category={article.data.category}
           >
             {categoryLabels[lang][article.data.category]}
           </span>
@@ -94,10 +97,12 @@ const breadcrumbText = lang === 'es' ? 'Volver a Noticias' : 'Back to News';
 
         {/* Featured Image */}
         {article.data.image && (
-          <div class="mb-8">
-            <img
+          <div class="news-detail__image mb-8">
+            <ArticleImage
               src={article.data.image}
               alt={article.data.title}
+              sizes="(max-width: 896px) 100vw, 896px"
+              loading="eager"
               class="w-full h-96 object-cover rounded-lg shadow-lg"
             />
           </div>
@@ -106,7 +111,7 @@ const breadcrumbText = lang === 'es' ? 'Volver a Noticias' : 'Back to News';
     </section>
 
     {/* Article Content */}
-    <section class="py-12 px-4 sm:px-6 lg:px-8">
+    <section class="news-detail__content py-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto">
         <article class="prose prose-lg max-w-none">
           <Content />

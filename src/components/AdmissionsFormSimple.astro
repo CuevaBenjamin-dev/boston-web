@@ -1,4 +1,5 @@
 ---
+import TurnstileLoader from './TurnstileLoader.astro';
 interface Props {
   lang?: 'es' | 'en';
   variant?: 'default' | 'landing';
@@ -202,7 +203,7 @@ const t = labels[lang];
   </form>
 </div>
 
-{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+{turnstileSiteKey && <TurnstileLoader />}
 <script define:vars={{ lang, apiBaseUrl, turnstileSiteKey }} data-astro-rerun>
   function initForm() {
     const form = document.getElementById('admissionsForm');
@@ -592,7 +593,7 @@ const t = labels[lang];
     border-radius: 6px;
     background: #ff9900;
     background-image: none;
-    color: #fff;
+    color: #003d82;
     font-family: var(--font-accent);
     font-weight: 700;
     transition: background-color .2s ease, box-shadow .2s ease;

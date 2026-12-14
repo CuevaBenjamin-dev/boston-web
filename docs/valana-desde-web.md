@@ -6,12 +6,10 @@ Desde la migración D1 `0004_datos_admision.sql`, la postulación envía tambié
 
 La llamada entre servidores usa `VALANA_INTEGRATION_TOKEN` (secret del Worker) y `BOSTON_WEB_TOKEN` (archivo privado de Valana), con el mismo valor. La URL pública del backend se configura como `VALANA_API_URL`. Nunca se envían el token de Turnstile ni el secreto al navegador. Valana deduplica mediante `(tipo, id de D1)`, guarda la solicitud web separada del chat de WhatsApp y utiliza el contador diario compartido para repartirla. No envía respuestas automáticas de WhatsApp por los formularios. D1 mantiene el envío original; el estado de atención y las notas se gestionan en Valana.
 
-## Orden de activación
+## Estado y verificación
 
-1. Guardar en privado la misma clave aleatoria (32 bytes como mínimo) en el VPS y en el Worker. No añadirla a Git.
-2. Respaldar y validar PostgreSQL, aplicar la migración `014_solicitudes_web.sql` y actualizar la API de Valana.
-3. Aplicar a D1 `0003_entregas_valana.sql`. Desde este instante quedan en cola solo los nuevos envíos.
-4. Desplegar `boston-api`; comprobar la cola por recuento, sin imprimir datos personales.
-5. Publicar los frontends de Boston y Valana. Valana utiliza su SSE existente y limita cada asesor a sus solicitudes asignadas.
+La integración descrita arriba ya está vigente. La intervención local de optimización del 2026-12-14 no cambia su código, endpoints, payloads, autenticación, migraciones, triggers, reintentos, Cron ni registros. Para verificar una nueva publicación web, usa pruebas aisladas o mocks y compara el código de `api-worker/` con el commit base. No repitas los pasos históricos de activación ni envíes solicitudes de prueba a producción.
 
 Las migraciones no importan formularios anteriores y no modifican las tablas originales de admisión/contacto. Una solicitud pendiente por falta de asesores se asigna cuando vuelve a haber uno elegible, según el horario y el contador compartido.
+
+Si falla un formulario, revisa las variables públicas del build, los hostnames de Turnstile, CORS y los logs privados de la API sin exponer datos personales. La cola y el Cron se inspeccionan mediante pruebas aisladas y recuentos, sin alterar entregas existentes.
