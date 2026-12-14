@@ -10,7 +10,7 @@ export default defineConfig({
 		filter: (page) => !Object.hasOwn(legacyCanonicalPaths, normalizePath(new URL(page).pathname)),
 	})],
 	prefetch: true,
-	build: { inlineStylesheets: 'never' },
+	build: { inlineStylesheets: 'always' },
 	fonts: [
 		{ provider: fontProviders.google(), name: 'Montserrat', cssVariable: '--astro-font-heading', styles: ['normal'], weights: ['600 900'], subsets: ['latin'] },
 		{ provider: fontProviders.google(), name: 'Inter', cssVariable: '--astro-font-body', styles: ['normal'], weights: ['300 700'], subsets: ['latin'] },

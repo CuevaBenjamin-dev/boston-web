@@ -1,7 +1,7 @@
 # Memoria permanente — Boston Web
 
 > Documento vivo, versionado junto con el código. Última actualización: 2026-12-14.
-> Estado actual: optimización implementada y compilada localmente en `codex/optimizacion-boston`; no desplegada. La retirada de recursos remotos del CRM requiere autorización específica.
+> Estado actual: primer despliegue web del 2026-12-14 publicado desde `8d5eb7c`; la validación detectó regresión de LCP frío por CSS externo y se prepara una corrección inline. La retirada de recursos remotos del CRM requiere autorización específica.
 
 ## 1. Propósito y alcance
 
@@ -32,7 +32,7 @@ La arquitectura local actual conserva las conexiones de web, API, D1 y Valana. E
 | 2026-12-14 | Preservar D1, todas las solicitudes y su histórico | No perder información ni alterar admisiones | Obligatorio |
 | 2026-12-14 | No intervenir Valana, su VPS, contrato, token, cola ni comportamiento de entrega | Mantener la operación vigente | Obligatorio |
 | 2026-12-14 | Optimizar noticias y héroes durante el build; retirar imágenes de `src/assets` sin uso | Reducir transferencia y mantenimiento | Implementado y compilado localmente |
-| 2026-12-14 | Utilizar CSS externo compartido y cacheable | Evitar CSS repetido en cada HTML | Implementado; medición de campo pendiente de despliegue |
+| 2026-12-14 | Probar CSS externo compartido y cacheable | Evitar CSS repetido en cada HTML | Publicado inicialmente; regresión de LCP frío medida, corrección inline en curso |
 | 2026-12-14 | Conservar Montserrat e Inter y retirar Poppins | Reducir fuentes sin perder jerarquía | Implementado y revisado visualmente en móvil y escritorio |
 | 2026-12-14 | Retirar transición global y ClientRouter de admisiones; diferir Turnstile | Navegación directa y menos trabajo inicial | Implementado; formularios validados localmente con mock |
 | 2026-12-14 | Eliminar código heredado sin uso comprobado | Simplificar repositorio | Implementado parcialmente; migraciones Supabase y rutas públicas históricas conservadas por seguridad |
@@ -82,7 +82,7 @@ Leer este documento y `AGENTS.md` antes de intervenir. Contrastar siempre con el
 
 | Componente | Tecnología y responsabilidad | Gestor / verificación |
 | --- | --- | --- |
-| Web | Astro 7.5.1 estático, `@astrojs/sitemap` 3.7.8, CSS externo, fuentes locales Montserrat e Inter, imágenes procesadas por Astro | pnpm 10.34.5; `corepack pnpm build` |
+| Web | Astro 7.5.1 estático, `@astrojs/sitemap` 3.7.8, CSS inline en corrección, fuentes locales Montserrat e Inter, imágenes procesadas por Astro | pnpm 10.34.5; `corepack pnpm build` |
 | API | Cloudflare Worker `boston-api`, D1, Turnstile Siteverify, entrega a Valana, Cron `*/5 * * * *` | npm y `api-worker/package-lock.json`; `npm test`, `npm run build` desde `api-worker/` |
 | Infraestructura | Worker `boston-web` con Static Assets; Worker `boston-api`; D1 `boston-web-db`; Turnstile | Wrangler; configuración en los dos `wrangler.jsonc` vigentes |
 | Valana | API externa en infraestructura independiente, destino de solicitudes nuevas | Fuera de este repositorio y de esta intervención |
@@ -139,3 +139,10 @@ Las cifras de fuentes disponibles y CSS externo no equivalen a bytes transferido
 - CRM remoto: sigue publicado y protegido por Access. Entre ocho Workers solo `boston-crm` enlaza `REALTIME_HUB`; la consulta del namespace no mostró objetos persistidos y el código de la clase solo mantiene WebSockets, sin almacenamiento. El proveedor One-time PIN es compartido con FINANCIA. No se deshabilitó ni eliminó ningún recurso remoto del CRM.
 - Ajustes finales posteriores a las mediciones: `Layout.astro` corrige el selector de idioma heredado en URL sin prefijo; `TurnstileLoader.astro` limpia el mensaje de fallo al recuperarse. El build final se recompiló con las variables públicas de producción, verificadas contra la web vigente sin mostrar sus valores; no incluye la clave de prueba ni la URL local. Las mediciones de Lighthouse corresponden al build inmediatamente anterior a estos ajustes de JavaScript; imágenes, CSS y fuentes no cambiaron.
 - Estado al redactar esta entrada: validación local terminada; commit, publicación y verificaciones de producción pendientes. Reversión prevista: `wrangler rollback fcc0be82-4c30-4c2f-b5e3-3aaf61605c4b --name boston-web`, comprobar rutas y activos; no tocar API, D1 ni Valana.
+
+## 10. Primera publicación y corrección de rendimiento — 2026-12-14
+
+- El commit `8d5eb7c15af0fa492d4eacd5d801085747d470d0` se publicó por fast-forward en `origin/main` y `origin/codex/optimizacion-boston`, sin force push. Wrangler publicó solo `boston-web`: despliegue `c58d028a-16b8-4fc5-b5e5-992862566f0b`, versión `078b74e9-a5ca-4e64-a6f3-756beafc69e9`. Los IDs de despliegue de `boston-api` y `boston-crm` permanecieron iguales. Las 20 rutas y archivos públicos consultados respondieron 200, los enlaces y metadatos de ocho rutas principales existían, el menú móvil y cambio ES/EN funcionaron, y el endpoint de lectura `/api/salud` de `boston-api` devolvió 200. No se enviaron formularios. Turnstile real cargó un único script al enfocar admisiones; no se obtuvo un token automático en el navegador de prueba y no se afirmó un envío exitoso.
+- Los CSS, fuentes e imágenes con hash del primer despliegue respondieron `Cache-Control: public, max-age=31536000, immutable`; al navegar de inicio ES a EN los CSS compartidos se reutilizaron con 0 B transferidos. Sin embargo, Lighthouse 13.8.0 móvil en la web real, dos ejecuciones por ruta y las mismas condiciones de la sección 9, confirmó regresión de LCP frío en las siete rutas: producción anterior → primer despliegue, inicio ES 2180 → 2458 ms; admisiones 1700 → 2353; primaria 1826 → 2555; secundaria 1866 → 2319; contacto 1903 → 2562; noticias 1328 → 1928; inicio EN 2056 → 2464. La transferencia sí cayó: admisiones 2192 → 137 KiB, contacto 2701 → 207 KiB, noticias 830 → 169 KiB. Los datos brutos de Lighthouse están fuera del repositorio; no son métricas reales de usuarios.
+- Decisión: revertir solo la estrategia de CSS externo para recuperar el pintado inicial. Astro permite `build.inlineStylesheets: 'always'`. Un build aislado de la misma revisión, con esa única configuración cambiada, generó 42 rutas, 20 445 922 B y 159 archivos. Bajo el mismo servidor local, LCP mediano del build inline: inicio ES 1462 ms, admisiones 1300, primaria 1339, secundaria 1170, contacto 1297, noticias 877 e inicio EN 1383; todos mejores que el primer build externo. El TBT de inicio se movió de ~75 a ~350 ms porque el FCP más temprano sitúa tareas posteriores dentro de la ventana de TBT; no se presenta como INP. El CSS ya no se reutilizará como archivo independiente entre páginas, sacrificio documentado a favor del LCP frío. El artefacto sigue siendo ~42,3 % menor que la base por las optimizaciones restantes.
+- Estado al redactar esta entrada: corrección local medida; pendiente commit, publicación final y medición posterior. El despliegue original previo a la intervención `aaf587db-34ef-4a26-ab29-6dcdca299708` / versión `fcc0be82-4c30-4c2f-b5e3-3aaf61605c4b` sigue disponible como reversión. No se cambió la API, D1, Access, DNS, Valana ni otros Workers.

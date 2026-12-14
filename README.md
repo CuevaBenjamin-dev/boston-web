@@ -33,7 +33,7 @@ npm run build
 
 Los formularios necesitan `PUBLIC_API_URL` y `PUBLIC_TURNSTILE_SITE_KEY` en un entorno local o en `.env.production` para el build. No se deben probar con datos ficticios contra producción. Usa mocks o un entorno aislado. Las claves secretas pertenecen solo al Worker API.
 
-Las fotografías de `src/assets` se optimizan durante el build con Astro; la imagen pública de noticias conserva su URL histórica como respaldo. Los estilos se generan como CSS externo con nombres de contenido y se cachean según `public/_headers`. Montserrat e Inter son las dos familias locales.
+Las fotografías de `src/assets` se optimizan durante el build con Astro; la imagen pública de noticias conserva su URL histórica como respaldo. Los estilos se incluyen en el HTML para evitar el retraso de LCP frío observado con hojas externas. Los recursos con hash de `/_astro/` (imágenes, fuentes y JavaScript) se cachean según `public/_headers`. Montserrat e Inter son las dos familias locales.
 
 - [Arquitectura](docs/arquitectura.md)
 - [Configuración de Cloudflare](docs/configuracion-cloudflare.md)

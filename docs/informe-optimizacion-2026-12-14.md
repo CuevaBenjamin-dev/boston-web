@@ -2,11 +2,11 @@
 
 ## Estado y alcance
 
-Implementación local en la rama `codex/optimizacion-boston`, desde `0d263cf0ae1df560f32259eee4bdac968b7a3d58`. No hay commit ni despliegue. La arquitectura resultante es web Astro estática → Turnstile → `boston-api` → D1 → entrega/reintentos con Cron → Valana externa. Antes, el repositorio también contenía un CRM React/Worker privado independiente de ese flujo. Su código local se retiró, pero los recursos remotos y las tablas históricas se conservan. Nexo no se modificó.
+La implementación inicial quedó en `8d5eb7c`, publicado en `main` y desplegado como versión web `078b74e9-a5ca-4e64-a6f3-756beafc69e9`. La medición real detectó una regresión de LCP frío con CSS externo; se prepara una corrección inline. La arquitectura resultante es web Astro estática → Turnstile → `boston-api` → D1 → entrega/reintentos con Cron → Valana externa. Antes, el repositorio también contenía un CRM React/Worker privado independiente de ese flujo. Su código local se retiró, pero los recursos remotos y las tablas históricas se conservan. Nexo no se modificó.
 
 La API, sus migraciones y Wrangler no tienen diff. No se modificaron Valana, sus datos o tokens, D1 de producción, solicitudes, estados, notas, historial, entregas ni Cron. El libro privado de la auditoría anterior está fuera de Git, verificado como ZIP y con acceso restringido; no es un respaldo integral restaurable de D1.
 
-## Indicadores
+## Indicadores de la primera implementación (CSS externo)
 
 | Indicador | Antes | Después | Mejora | Condiciones de medición |
 | --- | ---: | ---: | ---: | --- |
@@ -82,13 +82,43 @@ La transferencia incluye recursos de terceros. El Turnstile cargado al inicio ex
 
 La revisión funcional posterior a las mediciones corrigió dos detalles de JavaScript (menos de 1,3 KiB netos en `dist`): el selector de idioma en URL antiguas sin prefijo y la limpieza del mensaje tras recuperar Turnstile. Los JSON de Lighthouse corresponden al build inmediatamente anterior a esos dos ajustes; se recompiló el build final y se repitieron las pruebas funcionales, sin cambiar imágenes, fuentes ni CSS.
 
-El artefacto estático completo pasó de 35 422 321 B y 145 archivos a 18 998 964 B y 190 archivos (−46,4 % en bytes); el video retirado representa 9 998 961 B de esa diferencia. Los archivos nuevos son mayormente variantes de imagen generadas durante el build. Las mediciones de producción se añaden tras su validación.
+El artefacto estático completo pasó de 35 422 321 B y 145 archivos a 18 998 964 B y 190 archivos (−46,4 % en bytes) en el primer build externo; el video retirado representa 9 998 961 B de esa diferencia. Los archivos nuevos son mayormente variantes de imagen generadas durante el build.
+
+## Primera publicación y corrección del CSS
+
+El primer commit `8d5eb7c` se publicó por fast-forward en `main` y la rama de trabajo. Cloudflare publicó solo `boston-web`: despliegue `c58d028a-16b8-4fc5-b5e5-992862566f0b`, versión `078b74e9-a5ca-4e64-a6f3-756beafc69e9`. Veinte rutas y archivos dieron 200; el CSS con hash tuvo caché anual `immutable` y se reutilizó con 0 B transferidos. El Worker API y el CRM conservaron sus versiones; no hubo envíos de formularios.
+
+Lighthouse 13.8.0 repitió dos ejecuciones móviles por ruta sobre producción anterior y primera publicación, con las condiciones indicadas arriba. Medianas:
+
+| Ruta | LCP anterior ms | LCP primer despliegue ms | Transferencia anterior KiB | Transferencia primer despliegue KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Inicio ES | 2180 | 2458 | 210 | 195 |
+| Admisiones | 1700 | 2353 | 2192 | 137 |
+| Primaria | 1826 | 2555 | 5787 | 5774 |
+| Secundaria | 1866 | 2319 | 148 | 134 |
+| Contacto | 1903 | 2562 | 2701 | 207 |
+| Noticias | 1328 | 1928 | 830 | 169 |
+| Inicio EN | 2056 | 2464 | 210 | 195 |
+
+La regresión de LCP frío se confirmó en las siete rutas, pese al ahorro de transferencia. Se probó `build.inlineStylesheets: 'always'` en un build aislado con los demás cambios idénticos. También se sirvió con el mismo servidor local y se midió dos veces por ruta:
+
+| Ruta | LCP local con CSS externo ms | LCP local con CSS inline ms | Performance inline / 100 | TBT inline ms |
+| --- | ---: | ---: | ---: | ---: |
+| Inicio ES | 2106 | 1462 | 91,5 | 350 |
+| Admisiones | 2148 | 1300 | 94,5 | 259 |
+| Primaria | 1982 | 1339 | 99 | 110 |
+| Secundaria | 1710 | 1170 | 99,5 | 105 |
+| Contacto | 1725 | 1297 | 97 | 180 |
+| Noticias | 1284 | 877 | 100 | 51 |
+| Inicio EN | 1855 | 1383 | 89,5 | 418 |
+
+En escritorio local, LCP mediano con CSS inline: inicio 824 ms y admisiones 860 ms. El TBT de inicio es mayor con CSS inline, en parte porque el FCP más temprano mueve tareas existentes dentro de la ventana que mide TBT. No equivale a INP. El build inline genera 20 445 922 B y 159 archivos, aún 42,3 % menos bytes que la base. Renuncia al caché separado de CSS entre páginas para recuperar el primer pintado; los activos de imagen, fuente y JavaScript con hash conservan su caché. Pendiente confirmar el efecto en la segunda publicación de producción.
 
 ## Servicios
 
 | Servicio | Estado anterior | Estado local resultante | Estado en producción | Acción pendiente |
 | --- | --- | --- | --- | --- |
-| `boston-web` | Sitio Astro con CRM coexistente en repo | Web sin React, CSS externo, imágenes responsive y Turnstile diferido | Despliegue anterior intacto | Publicar la web tras aprobación |
+| `boston-web` | Sitio Astro con CRM coexistente en repo | Web sin React, imágenes responsive y Turnstile diferido; corrección CSS inline en curso | Primera versión publicada; regresión de LCP frío medida | Publicar la corrección validada |
 | `boston-api` | API/Valana/D1/Cron | Sin cambios | Intacto | Ninguna en esta intervención |
 | `boston-web-db` | Solicitudes e históricos | Sin cambios | Intacto | Conservar todas las tablas y datos |
 | `boston-crm` | Worker privado | Código local retirado | No retirado por esta intervención | Verificar exclusividad y retirar con autorización específica |
