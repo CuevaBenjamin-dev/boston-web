@@ -5,6 +5,8 @@ import Footer from "../components/Footer.astro";
 import SiteHero from "../components/SiteHero.astro";
 import FeatureStrip from "../components/FeatureStrip.astro";
 import ActionPanel from "../components/ActionPanel.astro";
+import { Image } from "astro:assets";
+import programPhoto from "../assets/images/propuesta_academica/primaria/marcha_de_alumnos_programa.webp";
 
 const lang = "es";
 const t = getTranslation(lang);
@@ -76,6 +78,7 @@ const t = getTranslation(lang);
 					</article>
 
 					<article>
+						<Image src={programPhoto} alt="Estudiantes de Boston durante una actividad escolar" width={400} height={180} fit="cover" loading="lazy" decoding="async" />
 						<h3>✨ Actividades Complementarias</h3>
 						<p>Reforzamiento académico, visitas educativas a museos y sitios arqueológicos, preparación para concursos.</p>
 					</article>

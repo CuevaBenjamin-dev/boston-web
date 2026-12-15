@@ -178,9 +178,9 @@ body main.level-page[data-level="secundaria"] .programs + .programs .programs-gr
 body main.level-page[data-level="primaria"] .programs-grid article:nth-child(2)::before,
 body main.level-page[data-level="secundaria"] .programs + .programs .programs-grid article:nth-child(2)::before{background-image:url("../assets/images/propuesta_academica/programas/ajedrez.webp")}
 body main.level-page[data-level="primaria"] .programs-grid article:nth-child(3)::before{background-image:url("../assets/images/propuesta_academica/primaria/nia_boston_libr.webp")}
-body main.level-page[data-level="primaria"] .programs-grid article:nth-child(4)::before{background-image:url("../assets/images/propuesta_academica/primaria/marcha_de_alumnos_programa.webp")}
+body main.level-page[data-level="primaria"] .programs-grid article:nth-child(4)::before{display:none}
+body main.level-page[data-level="primaria"] .programs-grid article:nth-child(4)>img{display:block;width:100%;height:180px;object-fit:cover;object-position:center;margin-bottom:19px}
 body main.level-page[data-level="secundaria"] .programs + .programs .programs-grid article:nth-child(3)::before{background-image:url("../assets/images/propuesta_academica/secundaria/alumna_secundaria_1.png")}
-body main.level-page[data-level="secundaria"] .programs + .programs .programs-grid article:nth-child(4)::before{background-image:url("../assets/images/propuesta_academica/primaria/marcha_de_alumnos_programa.webp")}
 body main.level-page .curriculum-list{padding:26px}
 body main.level-page .curriculum-list ul{gap:0}
 body main.level-page .curriculum-list li{margin:0;background:#fff;border-left:0;border-bottom:1px solid #e6edf7;border-radius:0;color:var(--color-primary);font-weight:700;text-align:center}
