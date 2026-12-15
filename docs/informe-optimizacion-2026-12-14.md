@@ -1,8 +1,8 @@
-# Informe de implementación — Boston Web — 2026-12-14
+# Informe de implementación — Boston Web — 2026-12-14 y 15
 
 ## Estado y alcance
 
-La implementación inicial quedó en `8d5eb7c`; la medición real detectó una regresión de LCP frío con CSS externo. La corrección inline desde `6a5af3e` recuperó el LCP en las siete rutas medidas. Tres fondos heredados de primaria se comprimieron en `41236de` y se publicaron como versión web `1ddebcc1-213a-49c9-848c-eab51eba93f2`. La última comprobación encontró un 404 heredado en un cuarto fondo; la corrección está validada localmente y pendiente de publicación. La arquitectura resultante es web Astro estática → Turnstile → `boston-api` → D1 → entrega/reintentos con Cron → Valana externa. Antes, el repositorio también contenía un CRM React/Worker privado independiente de ese flujo. Su código local se retiró, pero los recursos remotos y las tablas históricas se conservan. Nexo no se modificó.
+La implementación inicial quedó en `8d5eb7c`; la medición real detectó una regresión de LCP frío con CSS externo. La corrección inline desde `6a5af3e` recuperó el LCP en las siete rutas medidas. Tres fondos heredados de primaria se comprimieron en `41236de`. Un cuarto fondo con 404 se corrigió en `905812f` y pasó a imagen diferida en `ec062b1`, actualmente publicado como versión web `8f3b01fe-e775-42bc-ba2b-4a8d4eecd42b`. La arquitectura resultante es web Astro estática → Turnstile → `boston-api` → D1 → entrega/reintentos con Cron → Valana externa. Antes, el repositorio también contenía un CRM React/Worker privado independiente de ese flujo. Su código local se retiró, pero los recursos remotos y las tablas históricas se conservan. Nexo no se modificó.
 
 La API, sus migraciones y Wrangler no tienen diff. No se modificaron Valana, sus datos o tokens, D1 de producción, solicitudes, estados, notas, historial, entregas ni Cron. El libro privado de la auditoría anterior está fuera de Git, verificado como ZIP y con acceso restringido; no es un respaldo integral restaurable de D1.
 
@@ -134,13 +134,36 @@ En `/primaria/`, tres imágenes PNG de `src/styles/global.css` sumaban 5 774 412
 
 El commit `41236de` se publicó solo en `boston-web`: despliegue `1ba4c1cd-9620-4fd9-9d44-2cf5d34eab78`, versión `1ddebcc1-213a-49c9-848c-eab51eba93f2`. Las 20 rutas revisadas y los tres WebP nuevos respondieron 200, con caché anual para los activos con hash. Dos ejecuciones Lighthouse en producción dieron LCP mediano de 1635 ms en inicio, 1484 en admisiones, 1586 en primaria, 1480 en secundaria, 1567 en contacto, 1159 en noticias y 1628 en inicio EN; todos mejoraron respecto a la producción anterior. Primaria transfirió 261 KiB frente a 5787 KiB antes.
 
-La inspección de red del cuarto programa de `/primaria/` descubrió un 404 en `/_astro/marcha_de_alumnos.BUPUx-Uv.jpg`, presente también en los JSON de la producción anterior. Se generó `marcha_de_alumnos_programa.webp` de 720 px y 168 444 B desde el JPG fuente ya usado en noticias, y se actualizaron las dos referencias CSS heredadas. La fuente JPG y la URL pública de noticias permanecen. El build corregido generó 42 rutas, 14 975 720 B y 160 archivos. Un verificador de las siete URL locales de CSS presentes en el HTML encontró cero faltantes; Lighthouse local de primaria, dos ejecuciones, transfirió 472 KiB, LCP mediano 1320 ms y cero respuestas HTTP ≥400. Falta publicar y verificar la corrección final.
+Comparación completa de la producción anterior con la **tercera publicación** (`41236de`), antes de corregir el cuarto fondo. Medianas de dos ejecuciones móviles por ruta bajo las mismas condiciones de laboratorio. FCP y LCP coincidieron en estas corridas; CLS fue cero. Las puntuaciones de Performance y el TBT no mejoraron en todas las rutas.
+
+| Ruta | Versión | Performance / 100 | FCP ms | LCP ms | CLS | TBT ms | Speed Index ms | Transferencia KiB | Solicitudes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Inicio ES | Anterior | 95 | 2180 | 2180 | 0 | 128 | 2193 | 210 | 19 |
+| Inicio ES | Tercera | 96 | 1635 | 1635 | 0 | 191 | 1652 | 193 | 16 |
+| Admisiones | Anterior | 98,5 | 1700 | 1700 | 0 | 100 | 1716 | 2192 | 30 |
+| Admisiones | Tercera | 98 | 1484 | 1484 | 0 | 152 | 1494 | 132 | 13 |
+| Primaria | Anterior | 98,5 | 1826 | 1826 | 0 | 56 | 1849 | 5787 | 20 |
+| Primaria | Tercera | 98 | 1586 | 1586 | 0 | 124 | 1594 | 261 | 17 |
+| Secundaria | Anterior | 97 | 1866 | 1866 | 0 | 110 | 1889 | 148 | 16 |
+| Secundaria | Tercera | 98,5 | 1480 | 1480 | 0 | 128 | 1487 | 131 | 13 |
+| Contacto | Anterior | 97,5 | 1903 | 1903 | 0 | 112 | 2048 | 2701 | 46 |
+| Contacto | Tercera | 98,5 | 1567 | 1567 | 0 | 123 | 1579 | 667 | 29 |
+| Noticias | Anterior | 100 | 1328 | 1328 | 0 | 0 | 1425 | 830 | 16 |
+| Noticias | Tercera | 100 | 1159 | 1159 | 0 | 78 | 1179 | 167 | 14 |
+| Inicio EN | Anterior | 97 | 2056 | 2056 | 0 | 96 | 2077 | 210 | 19 |
+| Inicio EN | Tercera | 96,5 | 1628 | 1628 | 0 | 173 | 1638 | 193 | 16 |
+
+La inspección de red del cuarto programa de `/primaria/` descubrió un 404 en `/_astro/marcha_de_alumnos.BUPUx-Uv.jpg`, presente también en los JSON de la producción anterior. Se generó `marcha_de_alumnos_programa.webp` de 720 px y 168 444 B desde el JPG fuente ya usado en noticias. El commit `905812f` lo publicó como fondo CSS y eliminó el 404: 21 rutas y recursos respondieron 200. No obstante, el CSS descargaba esa imagen de 168 KiB al abrir la página aunque su tarjeta aparecía a unos 3700 px del inicio. El commit `ec062b1` la reemplazó por una imagen Astro de 400 × 180 px, 26 736 B, con carga diferida. La fuente JPG y la URL pública de noticias permanecen. El build final genera 42 rutas, 14 831 832 B y 160 archivos.
+
+La comparación local simultánea, dos corridas Lighthouse móviles por variante bajo la misma carga, dio fondo CSS inmediato LCP 3703/3754 ms, TBT 922/991 ms, 472 KiB; imagen diferida LCP 2821/3168 ms, TBT 527/759 ms, 307 KiB. Medianas de LCP 3729 → 2995 ms. En producción final, 21 rutas y recursos dieron 200, el WebP optimizado respondió con caché anual `immutable`, el navegador no lo descargó al abrir `/primaria/` y lo mostró al desplazarse, sin errores de consola. El despliegue final de `boston-web` es `4b594f3e-395c-465b-a3c1-7cedd53880f6`, versión `8f3b01fe-e775-42bc-ba2b-4a8d4eecd42b`.
+
+Las corridas Lighthouse posteriores variaron incluso en inicio, página que no cambió entre estas versiones: LCP de 1631/1640 ms en la tercera publicación y 3286 ms en la corrida de control posterior. Primaria pasó de 3576/3543 ms con el fondo CSS a 3873/3758 ms con la imagen diferida en ese periodo. No atribuimos esa diferencia de producción a la imagen porque el control también se ralentizó; la prueba local simultánea sí aísla el cambio. Se verifican el 404 corregido y 165 KiB menos de transferencia inicial. No hay métricas de campo p75 ni INP reales.
 
 ## Servicios
 
 | Servicio | Estado anterior | Estado local resultante | Estado en producción | Acción pendiente |
 | --- | --- | --- | --- | --- |
-| `boston-web` | Sitio Astro con CRM coexistente en repo | Web sin React, imágenes responsive, CSS inline y Turnstile diferido | Tercera versión publicada; LCP frío mejorado en siete rutas | Publicar corrección del cuarto fondo 404 |
+| `boston-web` | Sitio Astro con CRM coexistente en repo | Web sin React, imágenes responsive, CSS inline y Turnstile diferido | Quinta versión publicada; cuarto fondo sin 404 y diferido | Observar datos de campo cuando existan |
 | `boston-api` | API/Valana/D1/Cron | Sin cambios | Intacto | Ninguna en esta intervención |
 | `boston-web-db` | Solicitudes e históricos | Sin cambios | Intacto | Conservar todas las tablas y datos |
 | `boston-crm` | Worker privado | Código local retirado | No retirado por esta intervención | Verificar exclusividad y retirar con autorización específica |
@@ -165,13 +188,13 @@ Para la segunda operación, revalidar el inventario y el respaldo privado; mante
 - Web: instalación congelada correcta, build 42/42 rutas y sitemap; CSS inline y regla de caché `public/_headers` para activos con hash. Los nuevos WebP publicados respondieron HTTP 200 con `Cache-Control: public, max-age=31536000, immutable`. Home móvil 390×844 Slow 4G/CPU 4× sin héroes de escritorio ni desbordamiento; home escritorio 1440×900 con variantes de 1440 px y presentación conservada. Inicio y admisiones a 320, 768 y 1920 px sin desbordamiento horizontal. Los seis héroes se revisaron en capturas de escritorio. Las capturas de inicio de escritorio/móvil y admisiones de escritorio se compararon con producción y conservaron la presentación. Noticias: el detalle publicado mostraba un SVG gigante por clases Tailwind sin estilos; el detalle local y el listado ya tienen estilos compartidos, imagen encuadrada y ningún desbordamiento en escritorio/móvil.
 - Formularios: clave oficial de prueba Turnstile, URL de API local y `fetch` simulado. Admisiones ES y contacto EN cargaron un único script al acercarse, obtuvieron token y mostraron confirmación. El flujo de otro estudiante conservó los datos del apoderado. Los payloads mantuvieron sus campos y endpoints. No se enviaron formularios a producción.
 - API: 28/28 pruebas, typecheck y build seco correctos; `git diff` de `api-worker/` vacío. No se ejecutaron migraciones, no se modificó D1 de producción y no se alteró Valana. Rutas Nexo sin diff.
-- Accesibilidad: contraste de botones/marcadores de admisiones mejorado; movimiento reducido respetado; iconos de noticias dimensionados. El menú móvil, selector de idioma y navegación atrás/adelante se comprobaron en navegador. Lighthouse local móvil de admisiones EN pasó de 96 a 100 en Accesibilidad tras corregir el número del menú y los enlaces sociales; Buenas prácticas 100. SEO local 92 por el enlace «Learn more» del toolbar de Astro dev, ausente en el build de producción. Queda pendiente Lighthouse tras publicar.
+- Accesibilidad: contraste de botones/marcadores de admisiones mejorado; movimiento reducido respetado; iconos de noticias dimensionados. El menú móvil, selector de idioma y navegación atrás/adelante se comprobaron en navegador. Lighthouse local móvil de admisiones EN pasó de 96 a 100 en Accesibilidad tras corregir el número del menú y los enlaces sociales; Buenas prácticas 100. SEO local 92 por el enlace «Learn more» del toolbar de Astro dev, ausente en el build de producción. Lighthouse Performance de producción se midió como consta arriba.
 - Seguridad: 3 avisos moderados transitivos de `css-what` en `svgo` de build. No se procesa SVG proporcionado por visitantes en runtime. Una actualización forzada de su versión mayor no se aplicó sin prueba de compatibilidad.
 - Limitaciones: no hay métricas posteriores de campo ni p75/INP reales; las mediciones Lighthouse de producción son de laboratorio; no se verificaron enlaces externos a imágenes públicas históricas; la retirada remota del CRM sigue pendiente. La lectura remota del 2026-12-14 revisó 8 Workers y 4 aplicaciones Access: el objeto durable solo estaba vinculado al CRM; la política Access pertenece a su aplicación; el proveedor One-time PIN también está permitido en FINANCIA y no debe eliminarse. Revalidar justo antes de cualquier retirada. El build validó las 42 rutas.
 
 ## Publicación y reversión
 
-Se revisó el diff y se publicó `boston-web` con Wrangler tras compilar con las variables públicas vigentes. Se verificaron rutas, CSS inline, imágenes y formularios en un entorno aislado sin crear registros en Valana. La corrección del cuarto fondo 404 aún requiere publicación y comprobación en producción. La retirada remota de CRM es una segunda operación: revalidar que Worker, aplicación/política Access y Durable Object siguen siendo exclusivos; conservar respaldo, D1 y el proveedor One-time PIN compartido con FINANCIA; cerrar primero Worker/rutas; después retirar Access y recursos exclusivos. Ver [guía de Cloudflare](configuracion-cloudflare.md).
+Se revisó el diff y se publicó `boston-web` con Wrangler tras compilar con las variables públicas vigentes. Se verificaron rutas, CSS inline, imágenes y formularios en un entorno aislado sin crear registros en Valana. La corrección del cuarto fondo 404 está publicada y comprobada en producción. La retirada remota de CRM es una segunda operación: revalidar que Worker, aplicación/política Access y Durable Object siguen siendo exclusivos; conservar respaldo, D1 y el proveedor One-time PIN compartido con FINANCIA; cerrar primero Worker/rutas; después retirar Access y recursos exclusivos. Ver [guía de Cloudflare](configuracion-cloudflare.md).
 
 Reversión: restaurar la versión previa a la intervención `fcc0be82-4c30-4c2f-b5e3-3aaf61605c4b` de `boston-web` o recompilar el commit base con las variables públicas vigentes. Para CRM remoto, restaurar Worker y Access antes de habilitar rutas. Nunca revertir borrando D1 ni alterando Valana. El propietario autorizó y se ejecutó la publicación exclusiva de `boston-web`.
 

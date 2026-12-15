@@ -1,6 +1,6 @@
 # Despliegue y recuperación
 
-El repositorio remoto configurado como `origin` es `CuevaBenjamin-dev/boston-web`. La publicación del sitio es manual desde `main`; no hay despliegue automático de GitHub comprobado. La versión web `1ddebcc1-213a-49c9-848c-eab51eba93f2` del commit `41236de` sirve CSS inline y tres fondos WebP de primaria, con LCP frío inferior al de la producción inicial en las siete rutas medidas. Se detectó un cuarto fondo heredado con 404; la corrección está validada localmente y pendiente de publicación. `boston-api` no se ha tocado.
+El repositorio remoto configurado como `origin` es `CuevaBenjamin-dev/boston-web`. La publicación del sitio es manual desde `main`; no hay despliegue automático de GitHub comprobado. La versión web `8f3b01fe-e775-42bc-ba2b-4a8d4eecd42b` del commit `ec062b1` sirve CSS inline, tres fondos WebP ligeros de primaria y un cuarto programa como imagen diferida. El 404 heredado quedó corregido. La tercera publicación (`41236de`) mostró LCP frío inferior al de la producción inicial en siete rutas; las corridas posteriores variaron sustancialmente incluso en páginas sin cambios y se describen en el informe. `boston-api` no se ha tocado.
 
 ## Verificación previa
 
@@ -16,7 +16,7 @@ cd ..
 
 Comprueba localmente rutas españolas e inglesas, móvil y escritorio, menú, enlaces, formularios con mocks, metadatos, `robots.txt`, sitemap y ausencia de solicitudes al video retirado. La API y las migraciones no forman parte de este despliegue web.
 
-## Publicación autorizada de `boston-web`
+## Procedimiento de publicación de `boston-web`
 
 1. Revisar el diff y las métricas de `MEMORIA_PROYECTO.md`, resolver cualquier fallo y preparar un commit revisable.
 2. Preparar `.env.production` privado con los valores vigentes de `PUBLIC_API_URL` y `PUBLIC_TURNSTILE_SITE_KEY`; comprobar que el hostname de publicación está permitido en API y Turnstile. No modificar secretos ni contratos.
