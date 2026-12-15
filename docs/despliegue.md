@@ -1,6 +1,6 @@
 # Despliegue y recuperación
 
-El repositorio remoto configurado como `origin` es `CuevaBenjamin-dev/boston-web`. La publicación vigente del sitio es manual desde `main`; no hay despliegue automático de GitHub comprobado. El primer commit de optimización `8d5eb7c` se publicó en `main` y la versión web `078b74e9-a5ca-4e64-a6f3-756beafc69e9` está desplegada. La validación encontró un LCP frío más lento con CSS externo; se prepara una corrección inline, sin tocar `boston-api`.
+El repositorio remoto configurado como `origin` es `CuevaBenjamin-dev/boston-web`. La publicación vigente del sitio es manual desde `main`; no hay despliegue automático de GitHub comprobado. El primer despliegue con CSS externo se corrigió tras medir una regresión de LCP. El commit `6a5af3e` está en `main` y la versión web `0d1e24ce-2814-4175-b704-59233b9b7ae6` sirve CSS inline y recuperó el LCP frío. Una reducción de tres imágenes heredadas de primaria está validada localmente y pendiente de publicación. `boston-api` no se ha tocado.
 
 ## Verificación previa
 

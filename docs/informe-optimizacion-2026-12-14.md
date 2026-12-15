@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-La implementación inicial quedó en `8d5eb7c`, publicado en `main` y desplegado como versión web `078b74e9-a5ca-4e64-a6f3-756beafc69e9`. La medición real detectó una regresión de LCP frío con CSS externo; se prepara una corrección inline. La arquitectura resultante es web Astro estática → Turnstile → `boston-api` → D1 → entrega/reintentos con Cron → Valana externa. Antes, el repositorio también contenía un CRM React/Worker privado independiente de ese flujo. Su código local se retiró, pero los recursos remotos y las tablas históricas se conservan. Nexo no se modificó.
+La implementación inicial quedó en `8d5eb7c`; la medición real detectó una regresión de LCP frío con CSS externo. La corrección inline se publicó desde `6a5af3e` como versión web `0d1e24ce-2814-4175-b704-59233b9b7ae6` y recuperó el LCP en las siete rutas medidas. Se prepara una reducción adicional de tres imágenes heredadas de primaria. La arquitectura resultante es web Astro estática → Turnstile → `boston-api` → D1 → entrega/reintentos con Cron → Valana externa. Antes, el repositorio también contenía un CRM React/Worker privado independiente de ese flujo. Su código local se retiró, pero los recursos remotos y las tablas históricas se conservan. Nexo no se modificó.
 
 La API, sus migraciones y Wrangler no tienen diff. No se modificaron Valana, sus datos o tokens, D1 de producción, solicitudes, estados, notas, historial, entregas ni Cron. El libro privado de la auditoría anterior está fuera de Git, verificado como ZIP y con acceso restringido; no es un respaldo integral restaurable de D1.
 
@@ -112,7 +112,25 @@ La regresión de LCP frío se confirmó en las siete rutas, pese al ahorro de tr
 | Noticias | 1284 | 877 | 100 | 51 |
 | Inicio EN | 1855 | 1383 | 89,5 | 418 |
 
-En escritorio local, LCP mediano con CSS inline: inicio 824 ms y admisiones 860 ms. El TBT de inicio es mayor con CSS inline, en parte porque el FCP más temprano mueve tareas existentes dentro de la ventana que mide TBT. No equivale a INP. El build inline genera 20 445 922 B y 159 archivos, aún 42,3 % menos bytes que la base. Renuncia al caché separado de CSS entre páginas para recuperar el primer pintado; los activos de imagen, fuente y JavaScript con hash conservan su caché. Pendiente confirmar el efecto en la segunda publicación de producción.
+En escritorio local, LCP mediano con CSS inline: inicio 824 ms y admisiones 860 ms. El TBT de inicio es mayor con CSS inline, en parte porque el FCP más temprano mueve tareas existentes dentro de la ventana que mide TBT. No equivale a INP. El build inline genera 20 445 922 B y 159 archivos, aún 42,3 % menos bytes que la base. Renuncia al caché separado de CSS entre páginas para recuperar el primer pintado; los activos de imagen, fuente y JavaScript con hash conservan su caché.
+
+La corrección `6a5af3e` se publicó únicamente en `boston-web`: despliegue `eb650c4f-32b5-4505-837d-5051881697a8`, versión `0d1e24ce-2814-4175-b704-59233b9b7ae6`. Las 20 rutas y archivos consultados respondieron 200. No aparecieron errores de consola en inicio ni contacto móvil; menú, idioma, WhatsApp y metadatos funcionaron. La clave real de Turnstile cargó un widget al acercarse al contacto EN, sin enviar formulario. Los despliegues de API y CRM permanecieron iguales.
+
+| Ruta | LCP producción anterior ms | LCP segunda publicación inline ms | Mejora de LCP | Transferencia anterior KiB | Transferencia inline KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Inicio ES | 2180 | 1737 | 20,3 % | 210 | 193 |
+| Admisiones | 1700 | 1472 | 13,4 % | 2192 | 132 |
+| Primaria | 1826 | 1531 | 16,2 % | 5787 | 5769 |
+| Secundaria | 1866 | 1403 | 24,8 % | 148 | 131 |
+| Contacto | 1903 | 1472 | 22,6 % | 2701 | 667 |
+| Noticias | 1328 | 1118 | 15,8 % | 830 | 167 |
+| Inicio EN | 2056 | 1525 | 25,8 % | 210 | 193 |
+
+Las cifras son medianas de dos ejecuciones Lighthouse móviles con caché fría bajo condiciones equivalentes, no métricas de usuarios reales. La transferencia de contacto varió según la carga de recursos externos de Turnstile; ambos resultados son inferiores a la producción anterior.
+
+### Tres fondos heredados de primaria
+
+En `/primaria/`, tres imágenes PNG de `src/styles/global.css` sumaban 5 774 412 B de origen y dominaban la transferencia de la página. Se generaron WebP de 800 px y calidad 82 a partir de las mismas fuentes: `robotica` 1 811 245 → 29 540 B; `ajedrez` 2 110 173 → 54 166 B; `nia_boston_libr` 1 852 994 → 51 094 B. Se revisaron visualmente los tres derivados. Los PNG originales se conservaron en `src/assets` para futura recuperación, sin referencias de runtime. El build actualizado quedó en 14 806 436 B / 159 archivos, 58,2 % menos bytes que la base. Lighthouse local de primaria, dos ejecuciones, bajó de ~5815 a 308 KiB transferidos; su LCP permaneció cerca de 1,35 s porque estas imágenes aparecen después de la primera pantalla. Pendiente publicar y medir esta revisión final.
 
 ## Servicios
 
