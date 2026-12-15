@@ -1,7 +1,7 @@
 # Memoria permanente — Boston Web
 
-> Documento vivo, versionado junto con el código. Última actualización: 2026-12-14.
-> Estado actual: sitio optimizado publicado desde `ec062b1`, con cuarto fondo de primaria corregido y carga diferida. La retirada de recursos remotos del CRM requiere autorización específica.
+> Documento vivo, versionado junto con el código. Última actualización: 2026-12-15.
+> Estado actual: sitio optimizado publicado desde `ec062b1`. El CRM Boston local y sus recursos remotos exclusivos ya se retiraron; D1 y el proveedor One-time PIN compartido con FINANCIA permanecen.
 
 ## 1. Propósito y alcance
 
@@ -9,7 +9,7 @@ Web institucional bilingüe de Boston Bilingual School: información, admisiones
 
 ## 2. Arquitectura de referencia
 
-Astro estático en `boston-web` (Cloudflare Worker y Static Assets), `boston-api` (Worker), Turnstile, D1 `boston-web-db` y entrega directa a Valana con cola y Cron cada cinco minutos. El código del CRM se retiró del árbol local; la lectura de Cloudflare del 2026-12-14 confirmó que su Worker remoto sigue desplegado hasta una retirada aprobada. El backend externo de Valana se encuentra en infraestructura Hostinger, fuera de alcance.
+Astro estático en `boston-web` (Cloudflare Worker y Static Assets), `boston-api` (Worker), Turnstile, D1 `boston-web-db` y entrega directa a Valana con cola y Cron cada cinco minutos. El CRM Boston ya no tiene Worker, Durable Object ni aplicación Access remotos. El backend externo de Valana se encuentra en infraestructura Hostinger, fuera de alcance.
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,6 @@ flowchart LR
   A --> D[(D1: solicitudes y cola)]
   D -. pendientes .-> A
   A --> V[Valana externa]
-  R[CRM remoto: retirada pendiente] -. consulta histórica .-> D
 ```
 
 La arquitectura local actual conserva las conexiones de web, API, D1 y Valana. El CRM no forma parte del build. Nexo mantiene páginas legales públicas independientes.
@@ -28,7 +27,7 @@ La arquitectura local actual conserva las conexiones de web, API, D1 y Valana. E
 
 | Fecha | Decisión | Motivo | Estado |
 |---|---|---|---|
-| 2026-12-14 | Retirar el código local exclusivo del CRM Boston | Evitar duplicación de sistemas | Implementado localmente; Worker/Access remotos pendientes |
+| 2026-12-14 y 15 | Retirar el código y los recursos remotos exclusivos del CRM Boston | Evitar duplicación de sistemas | Completado; D1 y proveedor One-time PIN compartido conservados |
 | 2026-12-14 | Preservar D1, todas las solicitudes y su histórico | No perder información ni alterar admisiones | Obligatorio |
 | 2026-12-14 | No intervenir Valana, su VPS, contrato, token, cola ni comportamiento de entrega | Mantener la operación vigente | Obligatorio |
 | 2026-12-14 | Optimizar noticias y héroes durante el build; retirar imágenes de `src/assets` sin uso | Reducir transferencia y mantenimiento | Implementado y compilado localmente |
@@ -86,7 +85,7 @@ Leer este documento y `AGENTS.md` antes de intervenir. Contrastar siempre con el
 | API | Cloudflare Worker `boston-api`, D1, Turnstile Siteverify, entrega a Valana, Cron `*/5 * * * *` | npm y `api-worker/package-lock.json`; `npm test`, `npm run build` desde `api-worker/` |
 | Infraestructura | Worker `boston-web` con Static Assets; Worker `boston-api`; D1 `boston-web-db`; Turnstile | Wrangler; configuración en los dos `wrangler.jsonc` vigentes |
 | Valana | API externa en infraestructura independiente, destino de solicitudes nuevas | Fuera de este repositorio y de esta intervención |
-| CRM histórico | Código local retirado; Worker, Access y Durable Object remotos pendientes de comprobación y retirada autorizada | No publicar ni operar desde este árbol |
+| CRM histórico | Código local y recursos remotos exclusivos retirados el 2026-12-15; tablas históricas en D1 conservadas | Sin servicio activo; reconstrucción solo desde historial Git y configuración privada |
 | Nexo | Páginas legales aún accesibles | Revisión independiente pendiente |
 
 Instalación: `corepack pnpm install --frozen-lockfile` en raíz y `npm ci` en `api-worker/`. Desarrollo: `corepack pnpm exec astro dev --background`, seguido de `astro dev status`, `astro dev logs` y `astro dev stop` mediante `corepack pnpm exec`. Despliegue web manual: build con variables públicas privadas y `corepack pnpm exec wrangler deploy --name boston-web`, con autorización del propietario. No ejecutar migraciones ni desplegar API como parte de esta optimización. `public/_headers` fija caché de un año e `immutable` para `/_astro/*`, cuyos nombres llevan hash. El WebP nuevo del despliegue vigente respondió HTTP 200 con ese encabezado; el CSS es inline. El acceso al respaldo de D1 de esta intervención se mantiene fuera del repositorio.
@@ -169,3 +168,12 @@ Las cifras de fuentes disponibles y CSS externo no equivalen a bytes transferido
 - En un worktree aislado del commit `905812f`, dos corridas de cada variante bajo la misma carga local dieron: fondo CSS inmediato LCP 3703/3754 ms, TBT 922/991 ms y 472 KiB; imagen diferida LCP 2821/3168 ms, TBT 527/759 ms y 307 KiB. Medianas LCP 3729 → 2995 ms y transferencia 472 → 307 KiB. Este contraste simultáneo respalda la decisión; los valores absolutos no son métricas de campo ni son comparables con las corridas del día anterior por la variación del entorno.
 - El commit `ec062b1f3ea401993b6e1d36e32cd20e0942ecca` se publicó por fast-forward en `main` y la rama de trabajo. Wrangler desplegó solo `boston-web`: despliegue `4b594f3e-395c-465b-a3c1-7cedd53880f6`, versión `8f3b01fe-e775-42bc-ba2b-4a8d4eecd42b`. El build final tiene 42 rutas, 14 831 832 B y 160 archivos. Las 21 rutas y recursos revisados respondieron 200; el WebP optimizado de 26 736 B tiene caché anual `immutable`. En el navegador público, la imagen estaba sin descargar a 3729 px del inicio, cargó al desplazarse y no hubo errores de consola. `boston-api` siguió en el despliegue `c4151264-f5ae-497d-87f1-d8727869384e` y `boston-crm` en `bee3f37b-203c-4666-bd64-c101df7e658f`.
 - Dos corridas Lighthouse finales de `/primaria/` en producción, en el periodo variable, dieron LCP 3873/3758 ms y 261 KiB. Una corrida de control de inicio, cuyo HTML funcional no cambió, dio LCP 3286 ms frente a 1631/1640 ms en las mediciones anteriores. Por eso no se presenta una cifra final de mejora de LCP atribuible a la última corrección. El cambio sí elimina el 404, reduce 165 KiB de transferencia inicial y mantiene la imagen visible al llegar a la tarjeta. No hay datos reales p75/INP verificados ni envíos de formularios de producción.
+
+## 14. Retirada remota exclusiva del CRM — 2026-12-15
+
+- Autorización expresa del propietario para eliminar definitivamente la infraestructura remota exclusiva del CRM, sin modificar Valana, su VPS, la integración, D1, FINANCIA, Nexo, la web ni la API.
+- Antes de actuar se revalidaron ocho Workers: solo `boston-crm` enlazaba `REALTIME_HUB` (`7f9403087e2643539879050c0e641749`); no tenía dominio personalizado ni ruta de zona. Su namespace listó cero objetos persistidos. `CrmRealtimeHub` en el commit base solo maneja WebSockets y no usa almacenamiento durable. La política Access `Boston CRM Administradores` (`63416d28-6a35-4ecb-aa34-973dcb95e74c`) pertenecía solo a la aplicación `Boston CRM` (`9e20b467-c00e-4aa7-9ce4-a92951229050`) y no era reutilizable. El proveedor `Boston CRM One-time PIN` (`f2b76253-43bf-4647-9705-17bdaa31ec00`) también estaba asignado a FINANCIA.
+- Se comprobó el respaldo SQL privado existente, 22 169 B y SHA-256 `C2CD594BA802E34A224F7C48F4D38817DC2FEBC8249480196BE74C7FE4E3BD1D`: restauración en SQLite en memoria con siete tablas de usuario más `sqlite_sequence` e `integrity_check=ok`. No se leyó ni escribió el contenido de solicitudes durante esta operación; el archivo permanece fuera de Git.
+- Secuencia ejecutada: se deshabilitaron `workers.dev` y URL de vista previa de `boston-crm`, mientras Access seguía activo; se eliminó el Worker sin `force`, y Cloudflare eliminó automáticamente su namespace Durable Object. Se confirmó que el Worker y el namespace ya no figuraban, manteniendo aún Access. Luego se eliminaron la política exclusiva y la aplicación Access. No se ejecutó una migración de D1 ni se desplegó la web o la API.
+- Resultado verificado: `boston-crm.cueva-dev.workers.dev` devuelve 404; el Worker, namespace, política y aplicación CRM no figuran en Cloudflare. Boston Web, admisiones, contacto y una ruta Nexo devuelven 200; `/api/salud` devuelve 200. Los despliegues de `boston-web` (`4b594f3e-395c-465b-a3c1-7cedd53880f6`) y `boston-api` (`c4151264-f5ae-497d-87f1-d8727869384e`) no cambiaron. D1 `boston-web-db` (`50d20d93-7b59-4bd0-8d06-448fd5f61673`) conserva sus siete tablas de usuario; el Cron `*/5 * * * *` permanece. FINANCIA conserva el proveedor One-time PIN compartido. No se enviaron formularios ni se alteró Valana.
+- Recuperación: el código CRM sigue en el historial de Git y el respaldo SQL privado permanece. Restaurar la aplicación exigiría un nuevo despliegue del Worker, recrear Access y provisionar un namespace Durable Object nuevo; el namespace eliminado no es recuperable por rollback. No hay impedimentos pendientes para la retirada autorizada.

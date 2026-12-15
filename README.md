@@ -12,7 +12,7 @@ Sitio institucional bilingüe de Boston Bilingual School, generado con Astro. Lo
 | `docs/` | Arquitectura, configuración, despliegue e integración |
 | `MEMORIA_PROYECTO.md` | Decisiones, historial, restricciones y estado de despliegue |
 
-El código del CRM Boston fue retirado del árbol local. Su Worker y la aplicación Access siguen activos en Cloudflare hasta que se autorice su retirada específica. D1 y sus tablas históricas se conservan. El proveedor One-time PIN es compartido con FINANCIA y debe mantenerse.
+El código y la infraestructura remota exclusiva del CRM Boston se retiraron el 2026-12-15. D1 y sus tablas históricas se conservan. El proveedor `Boston CRM One-time PIN` sigue activo porque también lo utiliza FINANCIA.
 
 ## Desarrollo y comprobación
 

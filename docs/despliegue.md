@@ -22,8 +22,8 @@ Comprueba localmente rutas españolas e inglesas, móvil y escritorio, menú, en
 2. Preparar `.env.production` privado con los valores vigentes de `PUBLIC_API_URL` y `PUBLIC_TURNSTILE_SITE_KEY`; comprobar que el hostname de publicación está permitido en API y Turnstile. No modificar secretos ni contratos.
 3. Compilar con `corepack pnpm build` y publicar únicamente `boston-web` mediante `corepack pnpm exec wrangler deploy` en la cuenta correcta.
 4. Verificar las páginas, CSS inline, recursos con hash, imágenes, sitemap, enlaces y formularios con un procedimiento aislado que no genere registros de producción. Inspeccionar errores sin exponer datos personales.
-5. La retirada remota del CRM es otra operación, con autorización específica y orden en [configuracion-cloudflare.md](configuracion-cloudflare.md). No eliminar D1, migraciones, triggers ni Cron.
+5. El CRM remoto exclusivo ya se retiró; ver el registro en [configuracion-cloudflare.md](configuracion-cloudflare.md). Conservar D1, sus migraciones y triggers, y el Cron de la API.
 
 ## Reversión
 
-Antes de publicar, guarda el identificador del despliegue web actual. Si hay una regresión, restaura ese despliegue de `boston-web` en Cloudflare o recompila y publica el commit anterior con sus variables públicas vigentes. La reversión del sitio no debe tocar `boston-api`, D1 o Valana. Si se retirase el CRM en una operación posterior, restaura su Worker y Access desde Git y la configuración privada antes de volver a habilitar rutas.
+Antes de publicar, guarda el identificador del despliegue web actual. Si hay una regresión, restaura ese despliegue de `boston-web` en Cloudflare o recompila y publica el commit anterior con sus variables públicas vigentes. La reversión del sitio no debe tocar `boston-api`, D1 o Valana. Recuperar el CRM exigiría reconstruir el Worker y Access desde el historial de Git y la configuración privada antes de habilitar una ruta; su namespace Durable Object se eliminó definitivamente.
